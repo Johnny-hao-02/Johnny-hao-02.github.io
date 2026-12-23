@@ -1,7 +1,16 @@
 (() => {
   "use strict";
   const s = window.SITE, page = document.body.dataset.page, root = document.body.dataset.root;
-  const $ = id => document.getElementById(id);
+  // Build all sections off-screen first. Do not remove the static HTML until
+  // every section has rendered successfully.
+  if (!s || !page || !root) {
+    console.warn("Website configuration did not load; showing static HTML.");
+    return;
+  }
+  const sectionIds = ["header", "profile", "main", "footer"];
+  const rendered = Object.fromEntries(sectionIds.map(id => [id, document.createDocumentFragment()]));
+  const $ = id => rendered[id];
+  try {
   const el = (tag, content = "", className = "") => {
     const n = document.createElement(tag);
     if (content) n.textContent = content;
@@ -40,9 +49,10 @@
   portrait.setAttribute("aria-label",s.name);
   if (s.profileImage) {
     const img = el("img");
-    img.alt = s.name; img.src = local(s.profileImage);
-    img.onload = () => portrait.replaceChildren(img);
+    img.alt = s.name;
     img.onerror = () => portrait.textContent = initials;
+    portrait.replaceChildren(img);
+    img.src = local(s.profileImage);
   }
   profile.append(portrait,el("h2",s.name),el("p",s.subtitle,"subtitle"));
   const info = el("ul","","profile-list");
@@ -139,4 +149,12 @@
   const footer = el("div","","footer-inner");
   footer.append(el("p","© "+(s.updated||"2026").slice(0,4)+" "+s.name),el("p",s.updated?"Last updated: "+s.updated:""));
   $("footer").append(footer);
+
+  // Atomic with respect to rendering: errors above never blank any section.
+  const targets = sectionIds.map(id => document.getElementById(id));
+  if (targets.some(target => !target)) throw new Error("Missing page section.");
+  sectionIds.forEach((id, index) => targets[index].replaceChildren(rendered[id]));
+  } catch (error) {
+    console.warn("Page update failed; showing the static fallback:", error);
+  }
 })();
