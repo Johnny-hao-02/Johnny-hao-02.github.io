@@ -86,7 +86,7 @@ window.SITE = {
     {school:"Southern University of Science and Technology", degree:"Doctoral Studies in Geophysics (Seismology)", dates:"2026 – Present", place:"Shenzhen, China"},
     {school:"Johns Hopkins University", degree:"M.S. in Data Science", dates:"2024 – 2025", place:"Baltimore, United States"},
     {school:"Nankai University", degree:"Bachelor's degree", dates:"2020 – 2024", place:"Tianjin, China"}
-  ],
+  ]
 //   experience: [
 //     {title:"AI Agent Product Intern · Fumu Consulting", dates:"2024", description:"Customer research, LLM integration, prompt design, and iterative evaluation of AI agent workflows."}
 //   ],
@@ -100,4 +100,4 @@ window.SITE = {
 //     {title:"Computational work", text:"I use numerical experiments and statistical analysis to investigate geophysical problems, with a particular interest in reproducible scientific computing."}
 //   ],
 //   moreClosing: "I welcome discussions about earthquake source physics, numerical modeling, and scientific machine learning."
-// };
+};
