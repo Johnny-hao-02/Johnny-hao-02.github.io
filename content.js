@@ -20,11 +20,10 @@ window.SITE = {
   updated: "2026-12-23",
 
   about: [
-    "Welcome! I am Jiahao Yang (杨家豪), a doctoral student in Geophysics at the Southern University of Science and Technology (SUSTech). My research focuses on earthquake source physics and the dynamics of fault systems.",
-    "Prior to joining SUSTech, I received my M.S. in Data Science from Johns Hopkins University, Whiting School of Engineering, and my bachelor's degree from Nankai University.",
-    "My background in statistics, machine learning, and numerical modeling motivates me to explore the relationship between physical mechanisms and statistical patterns in earthquake systems."
+    "Hello! I am Jiahao Yang (杨家豪), a doctoral student in Geophysics at the Southern University of Science and Technology (SUSTech). My research focus is currently undetermined, with potential focus on statistical seismology.",
+    "Prior to joining SUSTech, I received my M.S. in Data Science from Johns Hopkins University, and my bachelor's degree from Nankai University."
   ],
-  researchIntro: "I am interested in understanding how earthquake dynamics give rise to macroscopic statistical laws, and in developing physics-informed and data-driven approaches to study these systems.",
+  researchIntro: "",
   interests: [
     "Earthquake source physics and fault dynamics",
     "Burridge–Knopoff (BK) spring–block models and frictional instability",
