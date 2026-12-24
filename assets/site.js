@@ -1,160 +1,220 @@
 (() => {
   "use strict";
-  const s = window.SITE, page = document.body.dataset.page, root = document.body.dataset.root;
-  // Build all sections off-screen first. Do not remove the static HTML until
-  // every section has rendered successfully.
-  if (!s || !page || !root) {
-    console.warn("Website configuration did not load; showing static HTML.");
-    return;
-  }
-  const sectionIds = ["header", "profile", "main", "footer"];
-  const rendered = Object.fromEntries(sectionIds.map(id => [id, document.createDocumentFragment()]));
-  const $ = id => rendered[id];
-  try {
-  const el = (tag, content = "", className = "") => {
-    const n = document.createElement(tag);
-    if (content) n.textContent = content;
-    if (className) n.className = className;
-    return n;
+  const page = document.body.dataset.page;
+  const root = document.body.dataset.root;
+  const host = id => document.getElementById(id);
+  const s = window.SITE;
+  const clean = value => typeof value === "string" ? value.trim() : "";
+  const texts = value => Array.isArray(value) ? value.map(clean).filter(Boolean) : [];
+  const rows = (value, fields) => Array.isArray(value)
+    ? value.filter(item => item && typeof item === "object" && fields.some(key => clean(item[key])))
+    : [];
+  const create = (tag, text = "", css = "") => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (css) node.className = css;
+    return node;
   };
-  function link(label, href, cls="") {
-    const a = el("a", label, cls);
+  const local = value => /^(https?:|mailto:)/i.test(value) ? value : root + value;
+  const anchor = (label, href, css = "") => {
+    const a = create("a", label, css);
     a.href = href;
     return a;
-  }
-  const local = p => /^(https?:|mailto:)/i.test(p) ? p : root + p;
-  const pageURL = p => root + (p === "home" ? "" : p + "/") + (location.protocol === "file:" ? "index.html" : "");
-  const menu = [
-    ["home", "Home"], ["research", "Publications"], ["blog", "Blog"],
-    ["cv", "Curriculum Vitae"], ["more", "More"]
+  };
+  const appendText = (parent, tag, value, css = "") => {
+    if (clean(value)) parent.append(create(tag, clean(value), css));
+  };
+  const navItems = [
+    ["home", "Home", "About me"], ["research", "Publications", "Publications"],
+    ["blog", "Blog", "Blog"], ["cv", "Curriculum Vitae", "Curriculum Vitae"],
+    ["more", "More", "More about me"]
   ];
-  const titles = {home:"About me", research:"Publications", blog:"Blog", cv:"Curriculum Vitae", more:"More about me"};
-  document.title = titles[page] + " - " + s.name;
-  const nav = el("nav", "", "nav-inner");
-  nav.setAttribute("aria-label","Primary navigation");
-  nav.append(link(s.name,pageURL("home"),"brand"));
-  const navList = el("ul","","nav-list");
-  menu.forEach(([p, label]) => {
-    const item = el("li");
-    const a = link(label, p === "cv" && s.cvPDF ? local(s.cvPDF) : pageURL(p));
-    if (page === p) a.setAttribute("aria-current", "page");
-    item.append(a); navList.append(item);
-  });
-  nav.append(navList); $("header").append(nav);
+  const pageURL = key => root + (key === "home" ? "" : key + "/")
+    + (location.protocol === "file:" ? "index.html" : "");
 
-  const icons = {pin:"⌖",school:"▣",email:"@",web:"↗"};
-  const profile = $("profile");
-  const initials = s.name.trim().split(/\s+/).filter(Boolean).map(x => x[0]).slice(0,2).join("");
-  const portrait = el("div",initials,"portrait");
-  portrait.setAttribute("aria-label",s.name);
-  if (s.profileImage) {
-    const img = el("img");
-    img.alt = s.name;
-    img.onerror = () => portrait.textContent = initials;
-    portrait.replaceChildren(img);
-    img.src = local(s.profileImage);
+  // If content.js contains a syntax error, site.js can still give a clear diagnosis.
+  if (!s || typeof s !== "object") {
+    host("main").append(create("p", "Unable to load content.js. Please check its quotation marks, commas, and closing braces."));
+    console.error("content.js did not define window.SITE.");
+    return;
   }
-  profile.append(portrait,el("h2",s.name),el("p",s.subtitle,"subtitle"));
-  const info = el("ul","","profile-list");
-  function infoItem(symbol,value,href) {
-    if (!value) return;
-    const li = el("li");
-    const i = el("span",symbol,"profile-key"); i.setAttribute("aria-hidden","true");
-    li.append(i,href ? link(value,href) : el("span",value));
+  if (!navItems.some(([key]) => key === page)) return;
+
+  const publications = rows(s.publications, ["title", "authors", "venue", "doi", "paper", "code"]);
+  const projects = rows(s.projects, ["title", "status", "description"]);
+  const notes = Array.isArray(s.notes) ? s.notes.filter(n =>
+    n && typeof n === "object" && (clean(n.title) || clean(n.label) || clean(n.summary) || texts(n.paragraphs).length)
+  ) : [];
+  const education = rows(s.education, ["school", "degree", "place", "dates"]);
+  const experience = rows(s.experience, ["title", "dates", "description"]);
+  const skills = texts(s.skills);
+  const interests = texts(s.interests);
+  const more = rows(s.more, ["title", "text"]);
+  const name = clean(s.name) || "Academic Homepage";
+  const cvPDF = clean(s.cvPDF);
+  const title = navItems.find(([key]) => key === page)[2];
+
+  // Common navigation and personal profile, generated from content.js.
+  document.title = title + " - " + name;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute("content", [name, clean(s.subtitle), texts(s.about)[0]].filter(Boolean).join(" — "));
+  const nav = create("nav", "", "nav-inner");
+  nav.setAttribute("aria-label", "Primary navigation");
+  nav.append(anchor(name, pageURL("home"), "brand"));
+  const navList = create("ul", "", "nav-list");
+  for (const [key, label] of navItems) {
+    const li = create("li");
+    const a = anchor(label, key === "cv" && cvPDF ? local(cvPDF) : pageURL(key));
+    if (key === page) a.setAttribute("aria-current", "page");
+    li.append(a);
+    navList.append(li);
+  }
+  nav.append(navList);
+  host("header").append(nav);
+
+  const profile = host("profile");
+  const initials = name.split(/\s+/).map(word => word[0]).slice(0,2).join("");
+  const portrait = create("div", initials, "portrait");
+  portrait.setAttribute("aria-label", name);
+  if (clean(s.profileImage)) {
+    const img = create("img");
+    img.alt = name;
+    img.onerror = () => { portrait.textContent = initials; };
+    portrait.replaceChildren(img);
+    img.src = local(clean(s.profileImage));
+  }
+  profile.append(portrait, create("h2", name));
+  appendText(profile, "p", s.subtitle, "subtitle");
+  const info = create("ul", "", "profile-list");
+  function infoItem(symbol, value, href = "") {
+    if (!clean(value)) return;
+    const li = create("li");
+    const icon = create("span", symbol, "profile-key");
+    icon.setAttribute("aria-hidden", "true");
+    li.append(icon, href ? anchor(clean(value), href) : create("span", clean(value)));
     info.append(li);
   }
-  infoItem(icons.pin,s.location);
-  infoItem(icons.school,s.institution);
-  if(s.email) infoItem(icons.email,"Email","mailto:"+s.email);
-  Object.entries(s.links).forEach(([label,url]) => {if(url) infoItem(icons.web,label,local(url));});
-  profile.append(info);
-
-  const main = $("main"); main.append(el("h1",titles[page]));
-  const heading = t => main.append(el("h2",t));
-  const paras = arr => arr.forEach(t => main.append(el("p",t)));
-  function bullets(arr) {
-    const list = el("ul");
-    arr.forEach(x => list.append(el("li",x)));
-    main.append(list);
-  }
-  function projects(items) {
-    items.forEach(p => {
-      const a = el("article","","entry");
-      a.append(el("h3",p.title),el("p",p.status,"meta"),el("p",p.description));
-      main.append(a);
-    });
-  }
-  function contact() {
-    if (!s.email) return;
-    heading("Contact");
-    const p = el("p");
-    p.append(document.createTextNode("Email: "),link(s.email,"mailto:"+s.email)); main.append(p);
-  }
-  if (page === "home") {
-    paras(s.about);
-    heading("Research Interests");
-    paras([s.researchIntro]);
-    bullets(s.interests);
-    contact();
-  } else if (page === "research") {
-    if (s.publications.length === 0) paras([s.publicationEmpty]);
-    else s.publications.forEach(p => {
-      const a = el("article","","entry");
-      const h = el("h3");
-      h.append(p.doi ? link(p.title,p.doi) : document.createTextNode(p.title));
-      a.append(h,el("p",p.authors),el("p",p.venue,"meta"));
-      const links = el("div","","entry-links");
-      [["DOI",p.doi],["Paper",p.paper],["Code",p.code]].forEach(([t,v])=>{if(v)links.append(link(t,local(v)));});
-      if(links.childElementCount) a.append(links);
-      main.append(a);
-    });
-    heading("Research Projects"); projects(s.projects);
-  } else if (page === "blog") {
-    heading("Research Notes");
-    s.notes.forEach(n => {
-      const d = el("details","","note"), summary = el("summary");
-      summary.append(el("p",n.label,"meta"),el("h3",n.title),el("p",n.summary,"summary"));
-      const body = el("div","","note-text");
-      n.paragraphs.forEach(p => body.append(el("p",p)));
-      d.append(summary,body); main.append(d);
-    });
-  } else if (page === "cv") {
-    const intro = el("p",s.name+(s.email ? " · "+s.email : ""));
-    main.append(intro);
-    const tools = el("div","","cv-tools");
-    if(s.cvPDF) tools.append(link("Download PDF", local(s.cvPDF), "small-button"));
-    const print = el("button","Print / Save as PDF","small-button");
-    print.type = "button"; print.addEventListener("click",()=>window.print()); tools.append(print);
-    main.append(tools);
-    heading("Education");
-    s.education.forEach(item => {
-      const row = el("article","","row-entry"), desc = el("div");
-      desc.append(el("h3",item.school),el("p",item.degree),el("p",item.place,"meta"));
-      row.append(desc,el("div",item.dates,"dates")); main.append(row);
-    });
-    heading("Research Experience"); projects(s.projects);
-    if(s.experience.length) {
-      heading("Professional Experience");
-      s.experience.forEach(item => {
-        const row = el("article","","entry");
-        row.append(el("h3",item.title),el("p",item.dates,"meta"),el("p",item.description)); main.append(row);
-      });
+  infoItem("⌖", s.location);
+  infoItem("▣", s.institution);
+  if (clean(s.email)) infoItem("@", "Email", "mailto:" + clean(s.email));
+  if (s.links && typeof s.links === "object") {
+    for (const [label, url] of Object.entries(s.links)) {
+      if (clean(label) && clean(url)) infoItem("↗", label, local(clean(url)));
     }
-    heading("Technical Skills"); bullets(s.skills);
-  } else if (page === "more") {
-    s.more.forEach(item => {heading(item.title); paras([item.text]);});
-    paras([s.moreClosing]);
-    contact();
   }
-  const footer = el("div","","footer-inner");
-  footer.append(el("p","© "+(s.updated||"2026").slice(0,4)+" "+s.name),el("p",s.updated?"Last updated: "+s.updated:""));
-  $("footer").append(footer);
+  if (info.childElementCount) profile.append(info);
 
-  // Atomic with respect to rendering: errors above never blank any section.
-  const targets = sectionIds.map(id => document.getElementById(id));
-  if (targets.some(target => !target)) throw new Error("Missing page section.");
-  sectionIds.forEach((id, index) => targets[index].replaceChildren(rendered[id]));
-  } catch (error) {
-    console.warn("Page update failed; showing the static fallback:", error);
+  const main = host("main");
+  main.append(create("h1", title));
+  const heading = label => main.append(create("h2", label));
+  const paragraphs = (parent, values) => texts(values).forEach(value => parent.append(create("p", value)));
+  const bullets = items => {
+    if (!items.length) return;
+    const ul = create("ul");
+    items.forEach(item => ul.append(create("li", item)));
+    main.append(ul);
+  };
+  function showProjects(label) {
+    if (!projects.length) return;
+    heading(label);
+    for (const item of projects) {
+      const a = create("article", "", "entry");
+      appendText(a, "h3", item.title);
+      appendText(a, "p", item.status, "meta");
+      appendText(a, "p", item.description);
+      main.append(a);
+    }
   }
+  // Only nonempty content is rendered; missing/commented-out fields are safe.
+  if (page === "home") {
+    paragraphs(main, s.about);
+    if (clean(s.researchIntro) || interests.length) {
+      heading("Research Interests");
+      appendText(main, "p", s.researchIntro);
+      bullets(interests);
+    }
+  } else if (page === "research") {
+    if (!publications.length) appendText(main, "p", s.publicationEmpty);
+    for (const item of publications) {
+      const a = create("article", "", "entry");
+      if (clean(item.title)) {
+        const h = create("h3");
+        h.append(clean(item.doi) ? anchor(clean(item.title), local(clean(item.doi))) : document.createTextNode(clean(item.title)));
+        a.append(h);
+      }
+      appendText(a, "p", item.authors);
+      appendText(a, "p", item.venue, "meta");
+      const links = create("div", "", "entry-links");
+      for (const [label, value] of [["DOI", item.doi], ["Paper", item.paper], ["Code", item.code]]) {
+        if (clean(value)) links.append(anchor(label, local(clean(value))));
+      }
+      if (links.childElementCount) a.append(links);
+      main.append(a);
+    }
+    showProjects("Research Projects");
+  } else if (page === "blog") {
+    if (notes.length) heading("Research Notes");
+    for (const item of notes) {
+      const detail = create("details", "", "note");
+      const summary = create("summary");
+      appendText(summary, "p", item.label, "meta");
+      summary.append(create("h3", clean(item.title) || "Research note"));
+      appendText(summary, "p", item.summary, "summary");
+      const body = create("div", "", "note-text");
+      paragraphs(body, item.paragraphs);
+      detail.append(summary);
+      if (body.childElementCount) detail.append(body);
+      main.append(detail);
+    }
+  } else if (page === "cv") {
+    if (cvPDF || education.length || projects.length || experience.length || skills.length) {
+      const tools = create("div", "", "cv-tools");
+      if (cvPDF) tools.append(anchor("Download PDF", local(cvPDF), "small-button"));
+      const print = create("button", "Print / Save as PDF", "small-button");
+      print.type = "button";
+      print.addEventListener("click", () => window.print());
+      tools.append(print);
+      main.append(tools);
+    }
+    if (education.length) {
+      heading("Education");
+      for (const item of education) {
+        const row = create("article", "", "row-entry");
+        const desc = create("div");
+        appendText(desc, "h3", item.school);
+        appendText(desc, "p", item.degree);
+        appendText(desc, "p", item.place, "meta");
+        row.append(desc);
+        appendText(row, "div", item.dates, "dates");
+        main.append(row);
+      }
+    }
+    showProjects("Research Experience");
+    if (experience.length) {
+      heading("Professional Experience");
+      for (const item of experience) {
+        const a = create("article", "", "entry");
+        appendText(a, "h3", item.title);
+        appendText(a, "p", item.dates, "meta");
+        appendText(a, "p", item.description);
+        main.append(a);
+      }
+    }
+    if (skills.length) {
+      heading("Technical Skills");
+      bullets(skills);
+    }
+  } else if (page === "more") {
+    for (const item of more) {
+      if (clean(item.title)) heading(clean(item.title));
+      appendText(main, "p", item.text);
+    }
+    appendText(main, "p", s.moreClosing);
+  }
+  const footer = create("div", "", "footer-inner");
+  const updated = clean(s.updated);
+  const year = /^\d{4}/.test(updated) ? updated.slice(0,4) : String(new Date().getFullYear());
+  footer.append(create("p", "© " + year + " " + name));
+  if (updated) footer.append(create("p", "Last updated: " + updated));
+  host("footer").append(footer);
 })();

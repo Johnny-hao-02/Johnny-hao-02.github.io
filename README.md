@@ -1,132 +1,155 @@
-# Jiahao Yang — Academic Homepage
+# Jiahao Yang's Academic Homepage
 
-这是一套参考 AcademicPages 栏目组织、独立实现的轻量学术个人主页。无需 Jekyll、Node.js、数据库或付费服务器。可直接发布到 GitHub Pages，也可以离线双击 index.html 预览。
+个人主页：https://johnny-hao-02.github.io/
 
-## 1. 修改个人信息（只改 content.js）
+## 1. 以后怎么更新网页？
 
-用 VS Code 打开 content.js，修改双引号里的文字，保留字段名、逗号、括号。首页、侧边栏、简历和其他页面会自动同步。
+**只修改仓库根目录里的 `content.js` 即可。**
 
-- name / chineseName：姓名
-- subtitle / institution / location：在读身份、学校、所在地
-- email：公开联系邮箱（不想公开就写 ""）
-- about：个人简介，一段一个字符串
-- researchIntro / interests：研究方向
-- projects：研究项目
-- publications：正式论文（目前为空，不会将项目冒充论文）
-- notes：研究笔记（目前为研究主题草稿，可替换）
-- education / experience / skills：在线简历
-- more / moreClosing：其他个人介绍
-- updated：更新时间，手动更新（例如 "2027-01-01"）
+1. 打开 GitHub 仓库，点击 `content.js`。
+2. 点击右上角铅笔（Edit）。
+3. 修改文字，然后点击 Commit changes。
+4. 等待 GitHub Pages 更新，强制刷新网页（Windows：Ctrl + F5；Mac：Command + Shift + R）。
 
-当前的英文个人信息以已有简历与研究方向为基础，发布前请核对姓名、学校、学位、日期、邮箱与研究内容。网站没有使用电话和他人的头像、文章、论文。未提供的社交链接不会显示。博客草稿请确认后再对外发布。
+不需要修改 HTML、不需要安装软件、不需要运行构建命令。
 
-URL 不需要写在代码中——会随 GitHub Pages 的发布地址工作。
+## 2. 文字在哪里改？
 
-### 添加头像
+| 想修改什么 | 在 content.js 中找 |
+|---|---|
+| 姓名、身份、学校、所在地、邮箱 | name、chineseName、subtitle、institution、location、email |
+| 首页 About me | about |
+| 首页研究兴趣 | researchIntro、interests |
+| 论文 | publications |
+| 没有论文时的提示 | publicationEmpty |
+| 科研项目 | projects |
+| Blog 文章 | notes |
+| 简历 PDF | cvPDF |
+| CV 教育经历 | education |
+| CV 工作经历 | experience |
+| CV 技能 | skills |
+| More 内容 | more、moreClosing |
+| 头像 | profileImage |
+| 左侧学术及社交链接 | links |
+| 更新时间 | updated |
 
-准备你自己的照片，命名为 profile.jpg（确保实际文件格式是 JPEG），放在 assets/ 文件夹。
-在 content.js 设置：
+### 修改介绍
 
-    profileImage: "assets/profile.jpg",
+如果姓名也写在 About me 中，修改姓名时记得一并修改该段介绍。
 
-如果使用 PNG，请相应修改文件名。头像为空就显示姓名首字母。
+例如把 `about` 改为下方格式。每个字符串是一段文字：
 
-### 添加学术链接
+```js
+about: [
+  "第一段英文介绍。",
+  "第二段英文介绍。"
+],
+```
 
-    links: {
-      "Google Scholar": "https://scholar.google.com/citations?user=你的真实ID",
-      "GitHub": "https://github.com/你的用户名",
-      "LinkedIn": "",
-      "ORCID": ""
-    },
+### 删除内容 / 暂时隐藏栏目正文
 
-只填写你真实拥有的资料链接，其他保持空字符串。
+文字清空为 `""`，列表清空为 `[]`。例如：
+
+```js
+researchIntro: "",
+interests: [],
+publications: [],
+publicationEmpty: "",
+projects: [],
+notes: [],
+education: [],
+experience: [],
+skills: [],
+more: [],
+moreClosing: "",
+cvPDF: "",
+```
+
+没有内容的栏目自动隐藏正文及子标题，但顶部导航和该页面的大标题仍然存在。
+
+不要删除或注释掉文件最后的 `};`，不要漏掉中间的逗号和引号。一般不必使用 `//` 注释内容。
 
 ### 添加论文
 
-只有确定真实论文信息和发表状态后，才添加：
+在 `publications: []` 里添加一条或多条真实论文：
 
-    publications: [
-      {
-        authors: "J. Yang, A. Author",
-        title: "论文的真实标题",
-        venue: "期刊名称、年份（注明 preprint 或 accepted 等真实状态）",
-        doi: "https://doi.org/真实DOI",
-        paper: "files/paper.pdf",
-        code: ""
-      }
-    ],
+```js
+publications: [
+  {
+    title: "Paper title",
+    authors: "J. Yang, A. Author",
+    venue: "Journal name, year",
+    doi: "",
+    paper: "",
+    code: ""
+  }
+],
+```
 
-没有 DOI、代码链接或 PDF 时可以留空。把有公开分享权限的文件放到 files/ 目录。
+填写真实 DOI、PDF 或代码地址即可，没有的保持空字符串。
 
-### 添加自己的 CV PDF
+### 添加 Blog
 
-将你愿意公开的简历导出为 PDF，命名为 CV.pdf，放入 files/ 文件夹。
-然后设置：
+```js
+notes: [
+  {
+    title: "Blog title",
+    label: "Research note",
+    summary: "一句话简介。",
+    paragraphs: ["第一段正文。", "第二段正文。"]
+  }
+],
+```
 
-    cvPDF: "files/CV.pdf",
+点击文章标题可展开正文。
 
-导航栏的 Curriculum Vitae 将直接打开此 PDF，和参考网页的配置方式类似。不填的话，默认打开内置在线简历，可使用 Print / Save as PDF 保存一份。
+### 添加 CV / 项目 / More
 
-## 2. 本地预览
+```js
+education: [
+  { school: "University", degree: "Degree", dates: "2026 – Present", place: "City" }
+],
+experience: [
+  { title: "Experience title", dates: "2026", description: "Description" }
+],
+projects: [
+  { title: "Project title", status: "Status", description: "Description" }
+],
+skills: ["Python", "R"],
+more: [
+  { title: "Section title", text: "Description" }
+],
+```
 
-将下载的 ZIP 解压，直接双击 index.html，用 Chrome、Edge 或 Safari 打开。
-所有栏目及内容都可离线查看；若想查看 HTTPS 发布时的路径效果，可以在 VS Code 打开解压目录，使用终端：
+修改具体字段，不要把整段示例直接追加到文件末尾。
 
-    python -m http.server 8000
+### 更换头像、上传简历、添加链接
 
-再访问 http://localhost:8000/ 。按 Ctrl+C 停止。
+- 头像：在 `assets/` 上传自己的 `profile.jpg`，然后写 `profileImage: "assets/profile.jpg"`。
+- 简历：在 `files/` 上传 `CV.pdf`，然后写 `cvPDF: "files/CV.pdf"`。顶部 Curriculum Vitae 将直接打开 PDF；不填则显示在线简历。
+- 其他 PDF：放入 `files/`，论文的 `paper` 写入对应路径。
+- Google Scholar、GitHub、LinkedIn 等：在 `links` 对应位置填入自己的完整网址。不填就不显示。
 
-## 3. 创建 GitHub Pages 仓库
+## 3. 哪些文件不用改？
 
-1. 打开 https://github.com/ ，注册或登录账户并验证邮箱。
-2. 访问 https://github.com/new 。
-3. Owner 选择你自己的 GitHub 账户；Repository name 必须是 `你的实际GitHub用户名.github.io`（小写）。
-   例如用户名为 jiahaoyang，则仓库名为 jiahaoyang.github.io（只是示例，实际可用性取决于用户名）。
-4. 选择 Public 公开仓库，不需要勾选 README、.gitignore 或 license，点击 Create repository。
-5. 仓库页面里点击 uploading an existing file（如果仓库非空，则 Add file → Upload files）。
-6. 打开已解压的目录，将里面的文件和子文件夹上传（不是上传整个 ZIP，也不要再套一层文件夹）。确保 index.html、content.js、assets/、research/、blog/、cv/、more/ 和 files/ 都在仓库根目录。若 GitHub 网页未上传隐藏文件 .nojekyll，也可稍后新建此空文件。
-7. 点击 Commit changes。
+- `index.html` 和 `research/blog/cv/more` 里的 `index.html`：页面入口。
+- `assets/site.js`：动态显示内容、导航和交互。
+- `assets/style.css`：字体、颜色、布局。
+- `content.js`：所有日常需要更新的信息。
 
-## 4. 启用 Pages
+网页全部由 JavaScript 生成，不再有重复的静态个人资料，也不需要 build-static.cjs。
 
-仓库 Settings → Pages → Build and deployment：
-- Source: Deploy from a branch
-- Branch: main（或者你的实际默认分支）
-- Folder: / (root)
-- 点击 Save。
+## 4. 从旧版升级（只做一次）
 
-等待部署完成（可能需要几分钟，GitHub 提示最长可能约 10 分钟）。在 Settings → Pages 查看站点链接或通过 Actions 查看部署状态。
+把新版压缩包解压后，将其中的文件和文件夹上传到仓库根目录，覆盖同名文件。
+旧版的 `build-static.cjs` 和 `UPDATE_README.md` 可以在 GitHub 仓库中删除，已经不再使用。
+不要上传压缩包本身，也不要额外套一个文件夹。
+保留你已有的头像、PDF 附件以及 Pages 设置，不必重新创建仓库。
 
-最终网址是 https://你的GitHub用户名.github.io/ 。
-这不是项目子路径，不需要买域名、不需要 /repository 后缀，也不需要填写 Custom domain。不要在仓库名后额外添加项目名称。
+## 5. 预览和发布
 
-GitHub Pages 官方指引：https://docs.github.com/en/pages/quickstart
+本地：用浏览器打开根目录的 `index.html`；网页需要启用 JavaScript。建议用同一个文件夹内的全部源码进行预览。
+线上：Pages 的发布源设为 main 分支和 / (root)。每次提交修改后自动部署。
+如果暂停发布，继续保持原来的取消发布状态，等内容确认后再启用 Pages。
 
-## 5. 更新网站
-
-修改 content.js 后，进入 GitHub 仓库根目录，点击 content.js → 铅笔编辑 → Commit changes。上传新图片、PDF 或其他文件时使用 Add file → Upload files。网页通常会自动重新部署。
-
-## 6. 文件结构
-
-    index.html          首页入口
-    content.js         整站的文字、链接、头像和 CV 配置
-    assets/style.css   页面样式（不需要修改）
-    assets/site.js     页面渲染与导航（不需要修改）
-    research/index.html
-    blog/index.html
-    cv/index.html
-    more/index.html
-    files/             公开 PDF 等文件
-    .nojekyll          告诉 GitHub Pages 不必运行 Jekyll
-    README.md          本配置说明
-
-## 7. 常见问题
-
-- 404：检查仓库名字是否为实际用户名.github.io、index.html 是否位于仓库根目录、Pages 是否已经启用。
-- 网页丢失样式：检查 assets 目录和 style.css 是否上传成功、大小写是否一致。
-- 网页空白：检查 content.js 的逗号、引号、数组括号是否被误删，可用浏览器开发者工具 Console 查看报错。
-- 头像或 CV 404：检查实际路径、文件名及大小写。
-- 更新后未变化：检查 GitHub Actions 的部署状态，并等待或用 Ctrl+F5 强制刷新。
-
-请注意：GitHub Pages 是公开网页。不要上传个人证件、电话号码、私人简历、研究原始数据或其他不适合公开的信息。
+如果页面出现 “Unable to load content.js”，说明内容文件没有加载或存在语法错误。检查 `content.js` 的标点、最后的 `};`，并确认文件已经提交到仓库根目录。不要直接上传不愿公开的个人资料或附件。
